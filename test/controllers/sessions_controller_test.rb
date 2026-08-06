@@ -96,4 +96,14 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
       assert_not cookies[:session_token].present?
     end
   end
+
+  test "destroy signs out from an account scoped url" do
+    sign_in_as :one
+
+    assert_difference -> { Session.count }, -1 do
+      delete "#{account_path_prefix}/session"
+    end
+
+    assert_not cookies[:session_token].present?
+  end
 end

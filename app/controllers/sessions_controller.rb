@@ -2,6 +2,9 @@ class SessionsController < ApplicationController
   include ActionPack::Passkey::Request
 
   disallow_account_scope
+  # Logging out has to work from account scoped pages too, so destroy opts out of
+  # the redirect that bounces tenanted requests back into the account.
+  skip_before_action :redirect_tenanted_request, only: :destroy
   require_unauthenticated_access except: :destroy
   rate_limit to: 10, within: 3.minutes, only: :create, with: :rate_limit_exceeded
 
