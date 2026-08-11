@@ -177,7 +177,20 @@ describe("retro-timer controller", () => {
     expect(oscillator.start).toHaveBeenCalledTimes(3)
   })
 
-  it("does not chime for a timer that already expired before the page loaded", async () => {
+  it("does not chime for a running timer that expired before the page loaded", async () => {
+    global.AudioContext = vi.fn()
+
+    await build({ endsAt: new Date(Date.now() - 60_000).toISOString(), running: true })
+
+    await new Promise(resolve => setTimeout(resolve, 300))
+
+    // Settles on the configured duration, the same thing the server renders for a
+    // timer it considers stopped.
+    expect(global.AudioContext).not.toHaveBeenCalled()
+    expect(display()).toBe("5:00")
+  })
+
+  it("does not chime for a stopped timer whose last run expired", async () => {
     global.AudioContext = vi.fn()
 
     await build({ endsAt: new Date(Date.now() - 60_000).toISOString(), running: false })
@@ -185,5 +198,40 @@ describe("retro-timer controller", () => {
     await new Promise(resolve => setTimeout(resolve, 300))
 
     expect(global.AudioContext).not.toHaveBeenCalled()
+  })
+
+  it("hands the controls back when the countdown runs out", async () => {
+    global.AudioContext = vi.fn(() => ({
+      currentTime: 0,
+      createOscillator: () => ({ frequency: {}, connect() {}, start() {}, stop() {} }),
+      createGain: () => ({
+        gain: { setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} },
+        connect() {}
+      }),
+      destination: {},
+      close() {}
+    }))
+
+    await build({ endsAt: new Date(Date.now() + 300).toISOString(), running: true })
+    await new Promise(resolve => setTimeout(resolve, 600))
+
+    expect(display()).toBe("0:00")
+    expect(button("toggle").textContent).toBe("Start")
+    expect(button("increment").disabled).toBe(false)
+    expect(button("decrement").disabled).toBe(false)
+
+    button("toggle").click()
+    expect(global.fetch).toHaveBeenLastCalledWith("/0000001/retros/1/timer", expect.objectContaining({ method: "POST" }))
+  })
+
+  it("logs a refused request instead of failing silently", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {})
+    global.fetch = vi.fn(() => Promise.resolve({ ok: false, status: 422 }))
+
+    await build()
+    button("toggle").click()
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    expect(log).toHaveBeenCalledWith(expect.stringContaining("422"))
   })
 })

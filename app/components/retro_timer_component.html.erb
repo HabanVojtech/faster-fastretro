@@ -37,7 +37,7 @@
                 data-action="retro-timer#decrement"
                 data-retro-timer-target="decrement"
                 <%= "disabled" if decrement_disabled? %>
-                aria-label="<%= t("components.retro_timer.decrease") %>"
+                aria-label="<%= t("components.retro_timer.decrease", count: Retro::Timing::TIMER_SECONDS_STEP) %>"
                 class="w-10 h-10 flex items-center justify-center bg-white text-zinc-900 border border-zinc-900/15 rounded-pill font-black text-lg shadow-soft hover:shadow-none disabled:opacity-40 disabled:cursor-not-allowed transition-all">
           &minus;
         </button>
@@ -53,7 +53,7 @@
                 data-action="retro-timer#increment"
                 data-retro-timer-target="increment"
                 <%= "disabled" if increment_disabled? %>
-                aria-label="<%= t("components.retro_timer.increase") %>"
+                aria-label="<%= t("components.retro_timer.increase", count: Retro::Timing::TIMER_SECONDS_STEP) %>"
                 class="w-10 h-10 flex items-center justify-center bg-white text-zinc-900 border border-zinc-900/15 rounded-pill font-black text-lg shadow-soft hover:shadow-none disabled:opacity-40 disabled:cursor-not-allowed transition-all">
           +
         </button>

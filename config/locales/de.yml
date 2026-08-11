@@ -439,8 +439,8 @@ de:
       heading: "TIMER"
       start: "Starten"
       stop: "Stoppen"
-      increase: "30 Sekunden mehr"
-      decrease: "30 Sekunden weniger"
+      increase: "%{count} Sekunden mehr"
+      decrease: "%{count} Sekunden weniger"
       moderator_controls: "Der Moderator steuert den Timer"
     retro_footer:
       brand: "FASTER RETRO // 2026"

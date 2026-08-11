@@ -18,11 +18,17 @@ export default class extends Controller {
 
   static targets = ["display", "toggle", "decrement", "increment"]
 
+  // Stimulus runs the value callbacks before connect, and those already tick, so the
+  // chime guard has to exist by now. A countdown that expired before this client
+  // loaded is not ours to announce.
+  initialize() {
+    this.syncClock()
+    this.finished = false
+    this.announcedEndsAt = this.remainingSeconds() > 0 ? null : this.endsAtValue
+  }
+
   connect() {
     this.syncClock()
-    // A countdown that already expired before this client loaded is not "finished"
-    // for us to announce, so only future ends-at values are allowed to chime.
-    this.announcedEndsAt = this.runningValue ? null : this.endsAtValue
     this.renderControls()
     this.restartTicking()
   }
@@ -35,6 +41,7 @@ export default class extends Controller {
     if (!this.element.isConnected) return
 
     this.syncClock()
+    this.finished = false
     this.restartTicking()
   }
 
@@ -49,7 +56,10 @@ export default class extends Controller {
   durationSecondsValueChanged() {
     this.renderControls()
 
-    if (!this.runningValue) this.render(this.durationSecondsValue)
+    if (!this.runningValue) {
+      this.finished = false
+      this.render(this.durationSecondsValue)
+    }
   }
 
   toggle() {
@@ -80,7 +90,11 @@ export default class extends Controller {
         "X-CSRF-Token": document.querySelector('meta[name="csrf-token"]')?.content
       },
       body: body ? JSON.stringify(body) : null
-    })
+    }).then(response => {
+      // A refused change (a retro completed elsewhere, a run already going) sends no
+      // broadcast, so nothing would otherwise explain the dead button.
+      if (!response.ok) console.log(`[Timer] ${method} refused with ${response.status}`)
+    }).catch(error => console.log(`[Timer] ${method} failed:`, error))
   }
 
   // The moderator's own controls are never re-rendered by the broadcast, so they
@@ -115,7 +129,7 @@ export default class extends Controller {
       // nothing left to poll for.
       if (this.remainingSeconds() > 0) this.interval = setInterval(() => this.tick(), 250)
     } else {
-      this.render(this.durationSecondsValue)
+      this.render(this.finished ? 0 : this.durationSecondsValue)
     }
   }
 
@@ -130,9 +144,13 @@ export default class extends Controller {
     if (remaining > 0) {
       this.render(remaining)
     } else {
-      this.render(0)
+      this.finished = true
       this.stopTicking()
       this.announceFinish()
+      // The server already considers an elapsed timer stopped; following it here keeps
+      // the moderator's controls usable without a reload.
+      this.runningValue = false
+      this.render(0)
     }
   }
 
