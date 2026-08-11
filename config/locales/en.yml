@@ -435,6 +435,13 @@ en:
       heading: "SHARE LINK"
       description: "Share this link to invite team members:"
       copy: "Copy"
+    retro_timer:
+      heading: "TIMER"
+      start: "Start"
+      stop: "Stop"
+      increase: "Add a minute"
+      decrease: "Remove a minute"
+      moderator_controls: "The moderator controls the timer"
     retro_footer:
       brand: "FASTER RETRO // 2026"
       blog: "BLOG"

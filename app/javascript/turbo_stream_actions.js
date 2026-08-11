@@ -43,6 +43,19 @@ Turbo.StreamActions.highlight = function() {
   })
 }
 
+// Custom Turbo Stream action to sync the shared retro timer across all connected clients.
+// Writing the values back onto the element lets each client's own controls stay as
+// rendered, so participants never receive the moderator's buttons.
+Turbo.StreamActions.timer = function() {
+  const element = document.getElementById("retro-timer")
+  if (!element) return
+
+  element.dataset.retroTimerEndsAtValue = this.getAttribute("ends-at") || ""
+  element.dataset.retroTimerDurationSecondsValue = this.getAttribute("duration-seconds")
+  element.dataset.retroTimerServerNowValue = this.getAttribute("server-now")
+  element.dataset.retroTimerRunningValue = String(this.getAttribute("state") === "running")
+}
+
 // Custom Turbo Stream action to control elevator music across all connected clients
 Turbo.StreamActions.music = function() {
   const state = this.getAttribute("state")
