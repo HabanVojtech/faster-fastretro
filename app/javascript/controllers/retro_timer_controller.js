@@ -9,9 +9,9 @@ export default class extends Controller {
     durationSeconds: Number,
     serverNow: String,
     running: Boolean,
-    minutesStep: Number,
-    minimumMinutes: Number,
-    maximumMinutes: Number,
+    secondsStep: Number,
+    minimumSeconds: Number,
+    maximumSeconds: Number,
     startLabel: String,
     stopLabel: String
   }
@@ -57,23 +57,19 @@ export default class extends Controller {
   }
 
   increment() {
-    this.updateDuration(this.durationMinutes() + this.minutesStepValue)
+    this.updateDuration(this.durationSecondsValue + this.secondsStepValue)
   }
 
   decrement() {
-    this.updateDuration(this.durationMinutes() - this.minutesStepValue)
-  }
-
-  durationMinutes() {
-    return Math.round(this.durationSecondsValue / 60)
+    this.updateDuration(this.durationSecondsValue - this.secondsStepValue)
   }
 
   // The server broadcasts the new state back, which is what actually re-renders us.
-  updateDuration(minutes) {
-    const clamped = Math.min(Math.max(minutes, this.minimumMinutesValue), this.maximumMinutesValue)
-    if (clamped === this.durationMinutes()) return
+  updateDuration(seconds) {
+    const clamped = Math.min(Math.max(seconds, this.minimumSecondsValue), this.maximumSecondsValue)
+    if (clamped === this.durationSecondsValue) return
 
-    this.request("PATCH", { duration_minutes: clamped })
+    this.request("PATCH", { duration_seconds: clamped })
   }
 
   request(method, body = null) {
@@ -96,14 +92,12 @@ export default class extends Controller {
       this.toggleTarget.classList.toggle("bg-zinc-900", !this.runningValue)
     }
 
-    const minutes = this.durationMinutes()
-
     if (this.hasDecrementTarget) {
-      this.decrementTarget.disabled = this.runningValue || minutes <= this.minimumMinutesValue
+      this.decrementTarget.disabled = this.runningValue || this.durationSecondsValue <= this.minimumSecondsValue
     }
 
     if (this.hasIncrementTarget) {
-      this.incrementTarget.disabled = this.runningValue || minutes >= this.maximumMinutesValue
+      this.incrementTarget.disabled = this.runningValue || this.durationSecondsValue >= this.maximumSecondsValue
     }
   }
 

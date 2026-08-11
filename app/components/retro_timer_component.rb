@@ -37,10 +37,10 @@ class RetroTimerComponent < ApplicationComponent
 
   # The duration only changes between runs, so a running timer locks the steppers.
   def decrement_disabled?
-    running? || @retro.timer_duration_minutes <= Retro::Timing::MINIMUM_TIMER_MINUTES
+    running? || @retro.timer_duration_seconds <= Retro::Timing::MINIMUM_TIMER_SECONDS
   end
 
   def increment_disabled?
-    running? || @retro.timer_duration_minutes >= Retro::Timing::MAXIMUM_TIMER_MINUTES
+    running? || @retro.timer_duration_seconds >= Retro::Timing::MAXIMUM_TIMER_SECONDS
   end
 end

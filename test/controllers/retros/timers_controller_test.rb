@@ -33,26 +33,26 @@ class Retros::TimersControllerTest < ActionDispatch::IntegrationTest
   test "admin can change the duration while the timer is stopped" do
     sign_in_as :one
 
-    patch retro_timer_path(@retro), params: { duration_minutes: 8 }
+    patch retro_timer_path(@retro), params: { duration_seconds: 330 }
 
     assert_response :ok
-    assert_equal 480, @retro.reload.timer_duration_seconds
+    assert_equal 330, @retro.reload.timer_duration_seconds
   end
 
   test "duration changes are clamped to the allowed range" do
     sign_in_as :one
 
-    patch retro_timer_path(@retro), params: { duration_minutes: 0 }
+    patch retro_timer_path(@retro), params: { duration_seconds: 0 }
 
     assert_response :ok
-    assert_equal Retro::Timing::MINIMUM_TIMER_MINUTES * 60, @retro.reload.timer_duration_seconds
+    assert_equal Retro::Timing::MINIMUM_TIMER_SECONDS, @retro.reload.timer_duration_seconds
   end
 
   test "the duration cannot change while the timer runs" do
     sign_in_as :one
     @retro.start_timer
 
-    patch retro_timer_path(@retro), params: { duration_minutes: 9 }
+    patch retro_timer_path(@retro), params: { duration_seconds: 540 }
 
     assert_response :unprocessable_entity
     assert_equal 300, @retro.reload.timer_duration_seconds

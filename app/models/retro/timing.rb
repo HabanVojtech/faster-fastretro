@@ -1,13 +1,13 @@
 module Retro::Timing
   extend ActiveSupport::Concern
 
-  MINIMUM_TIMER_MINUTES = 1
-  MAXIMUM_TIMER_MINUTES = 60
-  TIMER_MINUTES_STEP = 1
+  MINIMUM_TIMER_SECONDS = 30
+  MAXIMUM_TIMER_SECONDS = 60.minutes.to_i
+  TIMER_SECONDS_STEP = 30
 
   included do
     validates :timer_duration_seconds,
-      numericality: { only_integer: true, greater_than_or_equal_to: MINIMUM_TIMER_MINUTES * 60, less_than_or_equal_to: MAXIMUM_TIMER_MINUTES * 60 }
+      numericality: { only_integer: true, greater_than_or_equal_to: MINIMUM_TIMER_SECONDS, less_than_or_equal_to: MAXIMUM_TIMER_SECONDS }
 
     before_save :clear_timer_when_complete
   end
@@ -24,12 +24,8 @@ module Retro::Timing
     timer_ends_at.present? && timer_ends_at.future?
   end
 
-  def timer_duration_minutes
-    timer_duration_seconds / 60
-  end
-
-  def timer_duration_minutes=(minutes)
-    self.timer_duration_seconds = minutes.to_i.clamp(MINIMUM_TIMER_MINUTES, MAXIMUM_TIMER_MINUTES) * 60
+  def change_timer_duration(seconds)
+    update!(timer_duration_seconds: seconds.to_i.clamp(MINIMUM_TIMER_SECONDS, MAXIMUM_TIMER_SECONDS))
   end
 
   # A finished retro has nothing left to time, so the timer stops being controllable.

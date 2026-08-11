@@ -15,7 +15,7 @@ class Retros::TimersController < ApplicationController
   end
 
   def update
-    @retro.update!(timer_duration_minutes: params.expect(:duration_minutes))
+    @retro.change_timer_duration(params.expect(:duration_seconds))
     broadcast_timer_state
 
     head :ok

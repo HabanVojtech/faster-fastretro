@@ -8,7 +8,6 @@ class Retro::TimingTest < ActiveSupport::TestCase
 
   test "a fresh retro has a stopped five minute timer" do
     assert_equal 300, @retro.timer_duration_seconds
-    assert_equal 5, @retro.timer_duration_minutes
     assert_not @retro.timer_running?
   end
 
@@ -37,22 +36,22 @@ class Retro::TimingTest < ActiveSupport::TestCase
     end
   end
 
-  test "timer_duration_minutes= converts to seconds" do
-    @retro.timer_duration_minutes = 12
+  test "change_timer_duration steps in half minutes" do
+    @retro.change_timer_duration(@retro.timer_duration_seconds + Retro::Timing::TIMER_SECONDS_STEP)
 
-    assert_equal 720, @retro.timer_duration_seconds
+    assert_equal 330, @retro.reload.timer_duration_seconds
   end
 
-  test "timer_duration_minutes= clamps to the allowed range" do
-    @retro.timer_duration_minutes = 0
-    assert_equal Retro::Timing::MINIMUM_TIMER_MINUTES * 60, @retro.timer_duration_seconds
+  test "change_timer_duration clamps to the allowed range" do
+    @retro.change_timer_duration(0)
+    assert_equal Retro::Timing::MINIMUM_TIMER_SECONDS, @retro.reload.timer_duration_seconds
 
-    @retro.timer_duration_minutes = 999
-    assert_equal Retro::Timing::MAXIMUM_TIMER_MINUTES * 60, @retro.timer_duration_seconds
+    @retro.change_timer_duration(10.hours.to_i)
+    assert_equal Retro::Timing::MAXIMUM_TIMER_SECONDS, @retro.reload.timer_duration_seconds
   end
 
   test "durations outside the allowed range are invalid" do
-    @retro.timer_duration_seconds = 30
+    @retro.timer_duration_seconds = 10
     assert_not @retro.valid?
 
     @retro.timer_duration_seconds = 2.hours.to_i

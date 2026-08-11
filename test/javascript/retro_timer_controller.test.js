@@ -18,9 +18,9 @@ describe("retro-timer controller", () => {
            data-retro-timer-duration-seconds-value="${durationSeconds}"
            data-retro-timer-server-now-value="${serverNow}"
            data-retro-timer-running-value="${running}"
-           data-retro-timer-minutes-step-value="1"
-           data-retro-timer-minimum-minutes-value="1"
-           data-retro-timer-maximum-minutes-value="60"
+           data-retro-timer-seconds-step-value="30"
+           data-retro-timer-minimum-seconds-value="30"
+           data-retro-timer-maximum-seconds-value="3600"
            data-retro-timer-start-label-value="Start"
            data-retro-timer-stop-label-value="Stop">
         <span data-retro-timer-target="display">0:00</span>
@@ -96,7 +96,7 @@ describe("retro-timer controller", () => {
   })
 
   it("disables decrement at the minimum duration", async () => {
-    await build({ durationSeconds: 60 })
+    await build({ durationSeconds: 30 })
 
     expect(button("decrement").disabled).toBe(true)
     expect(button("increment").disabled).toBe(false)
@@ -116,15 +116,28 @@ describe("retro-timer controller", () => {
     expect(global.fetch).toHaveBeenLastCalledWith("/0000001/retros/1/timer", expect.objectContaining({ method: "DELETE" }))
   })
 
-  it("sends the clamped minute total when adjusting", async () => {
+  it("steps the duration by thirty seconds", async () => {
     await build({ durationSeconds: 300 })
 
     button("increment").click()
 
     expect(global.fetch).toHaveBeenLastCalledWith(
       "/0000001/retros/1/timer",
-      expect.objectContaining({ method: "PATCH", body: JSON.stringify({ duration_minutes: 6 }) })
+      expect.objectContaining({ method: "PATCH", body: JSON.stringify({ duration_seconds: 330 }) })
     )
+
+    button("decrement").click()
+
+    expect(global.fetch).toHaveBeenLastCalledWith(
+      "/0000001/retros/1/timer",
+      expect.objectContaining({ method: "PATCH", body: JSON.stringify({ duration_seconds: 270 }) })
+    )
+  })
+
+  it("renders half minute durations with seconds", async () => {
+    await build({ durationSeconds: 330 })
+
+    expect(display()).toBe("5:30")
   })
 
   it("follows a broadcast that starts the timer for everyone", async () => {
