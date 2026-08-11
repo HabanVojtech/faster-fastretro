@@ -4,10 +4,15 @@ class RetroTimerComponent < ApplicationComponent
     @participant = participant
   end
 
+  # A finished retro has nothing left to time.
+  def render?
+    @retro.timer_controllable?
+  end
+
   private
 
   def controllable?
-    @retro.timer_controllable? && admin?
+    admin?
   end
 
   def admin?

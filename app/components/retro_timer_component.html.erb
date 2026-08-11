@@ -1,6 +1,6 @@
 <%# Shared retro timer. The moderator drives it; everyone else watches the same countdown. %>
 <div id="retro-timer"
-     class="flex flex-col bg-[#f4f7fb] border border-zinc-900/10 shadow-lift overflow-hidden rounded-card"
+     class="shrink-0 flex flex-col bg-[#f4f7fb] border border-zinc-900/10 shadow-lift overflow-hidden rounded-card"
      data-controller="retro-timer"
      data-retro-timer-url-value="<%= retro_timer_path(@retro, script_name: @retro.account.slug) %>"
      data-retro-timer-ends-at-value="<%= @retro.timer_ends_at&.iso8601 %>"

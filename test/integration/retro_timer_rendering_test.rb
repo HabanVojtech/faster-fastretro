@@ -48,15 +48,14 @@ class RetroTimerRenderingTest < ActionDispatch::IntegrationTest
     assert_select "[data-retro-timer-target=decrement][disabled]"
   end
 
-  test "a complete retro shows the timer without controls" do
+  test "a complete retro hides the timer, moderator included" do
     sign_in_as :one
     @retro.update!(phase: :complete)
 
     get retro_complete_path(@retro)
 
     assert_response :success
-    assert_select "#retro-timer" do
-      assert_select "[data-retro-timer-target=toggle]", false
-    end
+    assert_select "#retro-timer", false
+    assert_select "body", text: /moderator controls the timer/i, count: 0
   end
 end
