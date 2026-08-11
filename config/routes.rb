@@ -33,6 +33,7 @@ Rails.application.routes.draw do
       end
       resource :highlight, only: %i[update destroy]
       resource :music, only: :update
+      resource :timer, only: %i[create update destroy]
       resource :jira_export, only: :create
     end
     resources :feedbacks, only: %i[ new create show edit update destroy ] do
