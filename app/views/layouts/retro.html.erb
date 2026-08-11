@@ -209,8 +209,12 @@
         <%# A finished retro scrolls as one page, so instead of pinning the sidebar we let
             the roster stretch down the full column and fill what would be an empty gutter. %>
         <div class="<%= @retro.complete? ? "lg:h-full" : "lg:sticky lg:top-8" %> flex flex-col gap-4 sm:gap-6">
+          <%# The timer keeps its natural height (shrink-0 on its root); only the roster
+              below absorbs the leftover column height, or the flex row clips the card. %>
+          <%= render RetroTimerComponent.new(retro: @retro, participant: @current_participant) %>
+
           <%# On mobile/tablet, show invite and participants side by side %>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 items-start gap-4 sm:gap-6 <%= "lg:h-full lg:items-stretch lg:grid-rows-[auto_1fr]" if @retro.complete? %>">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 items-start gap-4 sm:gap-6 <%= "lg:flex-1 lg:min-h-0 lg:items-stretch lg:grid-rows-[auto_1fr]" if @retro.complete? %>">
             <%= render RetroInviteCardComponent.new(retro: @retro) %>
             <% if content_for?(:sidebar_tip) %>
               <div class="desktop-only-block">

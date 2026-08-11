@@ -1,6 +1,7 @@
 class Retro < ApplicationRecord
   include Retro::JiraExporting
   include Retro::Limited
+  include Retro::Timing
 
   LANDING_PAGE_RETRO_COUNT_CACHE_KEY = "landing_page:retro_count".freeze
   LAYOUT_MODES = %w[default custom].freeze

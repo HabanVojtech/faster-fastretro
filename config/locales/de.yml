@@ -435,6 +435,13 @@ de:
       heading: "LINK TEILEN"
       description: "Teile diesen Link, um Teammitglieder einzuladen:"
       copy: "Kopieren"
+    retro_timer:
+      heading: "TIMER"
+      start: "Starten"
+      stop: "Stoppen"
+      increase: "%{count} Sekunden mehr"
+      decrease: "%{count} Sekunden weniger"
+      moderator_controls: "Der Moderator steuert den Timer"
     retro_footer:
       brand: "FASTER RETRO // 2026"
       blog: "BLOG"

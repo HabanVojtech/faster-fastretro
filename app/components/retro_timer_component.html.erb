@@ -1,0 +1,67 @@
+<%# Shared retro timer. The moderator drives it; everyone else watches the same countdown. %>
+<div id="retro-timer"
+     class="shrink-0 flex flex-col bg-[#f4f7fb] border border-zinc-900/10 shadow-lift overflow-hidden rounded-card"
+     data-controller="retro-timer"
+     data-retro-timer-url-value="<%= retro_timer_path(@retro, script_name: @retro.account.slug) %>"
+     data-retro-timer-ends-at-value="<%= @retro.timer_ends_at&.iso8601 %>"
+     data-retro-timer-duration-seconds-value="<%= @retro.timer_duration_seconds %>"
+     data-retro-timer-server-now-value="<%= Time.current.iso8601 %>"
+     data-retro-timer-running-value="<%= running? %>"
+     data-retro-timer-seconds-step-value="<%= Retro::Timing::TIMER_SECONDS_STEP %>"
+     data-retro-timer-minimum-seconds-value="<%= Retro::Timing::MINIMUM_TIMER_SECONDS %>"
+     data-retro-timer-maximum-seconds-value="<%= Retro::Timing::MAXIMUM_TIMER_SECONDS %>"
+     data-retro-timer-start-label-value="<%= t("components.retro_timer.start") %>"
+     data-retro-timer-stop-label-value="<%= t("components.retro_timer.stop") %>">
+
+  <div class="px-5 py-4 border-b border-zinc-900/10 bg-white">
+    <h2 class="font-black text-lg uppercase text-zinc-900 leading-[0.85]">
+      <span class="relative px-1 inline-block">
+        <span class="absolute inset-0 bg-tint-peri -rotate-1 skew-x-3 scale-110 -z-10 mix-blend-multiply opacity-80"></span>
+        <%= t("components.retro_timer.heading") %>
+      </span>
+    </h2>
+  </div>
+
+  <div class="p-4 bg-white flex flex-col gap-3">
+    <div class="flex items-baseline justify-center gap-2">
+      <span data-retro-timer-target="display"
+            data-running="<%= running? %>"
+            class="font-display font-black text-4xl tabular-nums text-zinc-900 data-[running=true]:text-flame">
+        <%= formatted_remaining %>
+      </span>
+    </div>
+
+    <% if controllable? %>
+      <div class="flex items-center justify-center gap-2">
+        <button type="button"
+                data-action="retro-timer#decrement"
+                data-retro-timer-target="decrement"
+                <%= "disabled" if decrement_disabled? %>
+                aria-label="<%= t("components.retro_timer.decrease", count: Retro::Timing::TIMER_SECONDS_STEP) %>"
+                class="w-10 h-10 flex items-center justify-center bg-white text-zinc-900 border border-zinc-900/15 rounded-pill font-black text-lg shadow-soft hover:shadow-none disabled:opacity-40 disabled:cursor-not-allowed transition-all">
+          &minus;
+        </button>
+
+        <button type="button"
+                data-action="retro-timer#toggle"
+                data-retro-timer-target="toggle"
+                class="flex-1 h-10 px-4 font-bold uppercase tracking-widest text-xs border border-zinc-900/15 rounded-pill shadow-soft hover:shadow-none transition-all <%= running? ? "bg-flame text-white" : "bg-zinc-900 text-white" %>">
+          <%= running? ? t("components.retro_timer.stop") : t("components.retro_timer.start") %>
+        </button>
+
+        <button type="button"
+                data-action="retro-timer#increment"
+                data-retro-timer-target="increment"
+                <%= "disabled" if increment_disabled? %>
+                aria-label="<%= t("components.retro_timer.increase", count: Retro::Timing::TIMER_SECONDS_STEP) %>"
+                class="w-10 h-10 flex items-center justify-center bg-white text-zinc-900 border border-zinc-900/15 rounded-pill font-black text-lg shadow-soft hover:shadow-none disabled:opacity-40 disabled:cursor-not-allowed transition-all">
+          +
+        </button>
+      </div>
+    <% else %>
+      <p class="text-center font-ui text-[10px] uppercase tracking-widest text-zinc-500">
+        <%= t("components.retro_timer.moderator_controls") %>
+      </p>
+    <% end %>
+  </div>
+</div>
